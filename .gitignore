@@ -5,3 +5,4 @@ __pycache__/
 *.gcode
 *.zip
 /jewelry-trays/build/
+/brick-case/build/
