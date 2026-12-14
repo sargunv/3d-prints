@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Jewelry tray · V5.3</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ink: var(--foreground, light-dark(#232a29, #f5f5f3));
+      --sub: var(--muted-foreground, light-dark(#535e60, #c0c8c9));
+      --rule: var(--border, light-dark(#d1dada, #465354));
+      --green: light-dark(#006d61, #81dfca);
+      --on: light-dark(#e5f6f2, #193c38);
+    }
+    body {
+      margin: 0 auto;
+      max-width: 890px;
+      color: var(--ink);
+      font: 14px/1.45 var(--font-sans, system-ui, sans-serif);
+      font-variant-numeric: tabular-nums;
+    }
+    header,
+    nav,
+    .bar,
+    .group,
+    footer,
+    summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+    }
+    button {
+      font: 550 13px var(--font-sans, system-ui, sans-serif);
+      color: inherit;
+      cursor: pointer;
+      background: none;
+      border: 1px solid var(--rule);
+      padding: 7px 12px;
+      border-radius: 8px;
+    }
+    button[aria-pressed="true"] {
+      background: var(--on);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    button:not(:disabled):hover {
+      border-color: var(--green);
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    #go {
+      color: var(--background, light-dark(white, #161f20));
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+    #board {
+      width: 100%;
+      display: block;
+      margin: 13px 0 9px;
+      touch-action: manipulation;
+      overflow: visible;
+    }
+    #board [role="button"] {
+      cursor: pointer;
+      outline: none;
+    }
+    #board [role="button"]:hover .edge,
+    #board [role="button"]:focus-visible .edge {
+      stroke: #0a9a85;
+      stroke-width: 2.5;
+    }
+    #board .plus {
+      cursor: cell;
+    }
+    p {
+      margin: 0;
+      color: var(--sub);
+      font-size: 13px;
+    }
+    .bar {
+      margin: 13px 0 4px;
+      justify-content: space-between;
+      border-top: 1px solid var(--rule);
+      padding-top: 12px;
+    }
+    #selected {
+      font-size: 15px;
+      font-weight: 620;
+    }
+    #cut {
+      display: block;
+      width: 100%;
+      max-height: 142px;
+    }
+    figure {
+      margin: 0;
+      width: 40%;
+      min-width: 200px;
+      flex: 1;
+    }
+    aside {
+      width: 48%;
+      flex: 1;
+      min-width: 190px;
+    }
+    #info {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      margin: 6px 0;
+    }
+    #stock {
+      font-size: 13px;
+      color: var(--sub);
+      text-align: right;
+    }
+    footer {
+      border-top: 1px solid var(--rule);
+      padding-top: 9px;
+      color: var(--sub);
+      font-size: 12px;
+    }
+    strong {
+      color: var(--ink);
+    }
+    @media (max-width: 580px) {
+      body {
+        font-size: 13px;
+      }
+      header,
+      nav,
+      .bar,
+      .group {
+        gap: 5px;
+      }
+      button {
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+      #info {
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      aside {
+        min-width: 150px;
+      }
+      figure {
+        min-width: 165px;
+      }
+      #selected {
+        font-size: 14px;
+      }
+      #stock {
+        text-align: left;
+      }
+      p {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <header>
+    <nav aria-label="Start layout">
+      <button data-layout="Pins">Pins</button
+      ><button data-layout="Sketch">Sketch</button
+      ><button data-layout="Mixed">Mixed</button
+      ><button data-layout="Large">Large</button
+      ><button data-layout="Singles">Singles</button>
+    </nav>
+    <button id="undo">Undo</button>
+  </header>
+  <svg
+    id="board"
+    viewBox="0 0 726 312"
+    aria-label="Interactive drawer layout, seen from above"
+  >
+    <defs>
+      <linearGradient id="wood" x2=".12" y2="1">
+        <stop stop-color="#734531" />
+        <stop offset=".25" stop-color="#512a1c" />
+        <stop offset=".85" stop-color="#79432a" />
+        <stop offset="1" stop-color="#45211b" />
+      </linearGradient>
+      <linearGradient id="white" x2=".15" y2="1">
+        <stop stop-color="#a7a398" />
+        <stop offset=".3" stop-color="#d8d5cd" />
+        <stop offset=".8" stop-color="#f0ede5" />
+        <stop offset="1" stop-color="#fffdf5" />
+      </linearGradient>
+      <linearGradient id="selectedBin" x2=".15" y2="1">
+        <stop stop-color="#407f76" />
+        <stop offset=".3" stop-color="#93c7b9" />
+        <stop offset=".8" stop-color="#bfe6da" />
+        <stop offset="1" stop-color="#edfcf9" />
+      </linearGradient>
+      <filter id="soft" x="-25%" y="-35%" width="150%" height="170%">
+        <feGaussianBlur stdDeviation="4" />
+      </filter>
+      <linearGradient id="brass" x2="0" y2="1">
+        <stop stop-color="#c69453" />
+        <stop offset=".42" stop-color="#ffe3a4" />
+        <stop offset="1" stop-color="#956026" />
+      </linearGradient>
+    </defs>
+    <rect x="2" y="2" width="722" height="304" rx="8" fill="url(#wood)" />
+    <rect x="11" y="10" width="704" height="288" rx="3" fill="#7a7168" />
+    <rect x="130" y="305" width="32" height="6" rx="2" fill="url(#brass)" />
+    <rect x="564" y="305" width="32" height="6" rx="2" fill="url(#brass)" />
+    <g id="bins"></g>
+  </svg>
+  <p>
+    Select a bin, then tap <strong>+</strong> on a shared edge to join. Split a
+    bin to make smaller ones.
+  </p>
+  <div class="bar">
+    <div id="selected"></div>
+    <div class="group">
+      <button id="splitX">Split width</button
+      ><button id="splitY">Split depth</button
+      ><button id="go">Download STL</button>
+    </div>
+  </div>
+  <div id="info">
+    <figure>
+      <svg
+        id="cut"
+        viewBox="0 0 340 148"
+        aria-label="Cross section of the selected bin"
+      ></svg>
+    </figure>
+    <aside>
+      <strong>8 mm scoop on all sides</strong>
+      <p id="inside"></p>
+      <p style="margin-top: 6px">
+        The floor and walls print as one piece. The highlighted bin is shown in
+        section.
+      </p>
+    </aside>
+  </div>
+  <footer><strong id="count"></strong><span id="stock"></span></footer>
+  <script>
+    // Millimetres. The same mesh generator supplies the planner and the print plates.
+const gridX = 31.1,
+  gridY = 28.6,
+  wall = 1.26,
+  floorZ = 1.2,
+  scoop = 8,
+  corner = 4,
+  height = 22;
+const q = Math.PI / 2;
+function bin(nx, ny, ox = 0, oy = 0) {
+  if (
+    !Number.isInteger(nx) ||
+    !Number.isInteger(ny) ||
+    nx < 1 ||
+    nx > 5 ||
+    ny < 1 ||
+    ny > 4
+  )
+    throw RangeError("Choose 1–5 columns and 1–4 rows.");
+  const a = (gridX * nx) / 2,
+    b = (gridY * ny) / 2,
+    tri = [];
+  let prev, first;
+  function ring(inset, r, z) {
+    let row = [];
+    for (let c = 0; c < 4; c++) {
+      const x = ox + (c === 0 || c === 3 ? 1 : -1) * (a - inset - r),
+        y = oy + (c < 2 ? 1 : -1) * (b - inset - r);
+      for (let i = 0; i <= 12; i++) {
+        const t = q * (c + i / 12);
+        row.push([x + r * Math.cos(t), y + r * Math.sin(t), z]);
+      }
+    }
+    if (prev)
+      for (let i = 0; i < row.length; i++) {
+        const j = (i + 1) % row.length;
+        tri.push([prev[i], prev[j], row[j]], [prev[i], row[j], row[i]]);
+      }
+    if (!first) first = row;
+    prev = row;
+  }
+  // Keep the outside nearly square to close the gaps between four adjacent bins.
+  ring(0.45, 0.45, 0);
+  ring(0, 0.9, 0.45);
+  for (let i = 0; i <= 5; i++) {
+    let t = (q * i) / 5,
+      d = 0.3 * (1 - Math.cos(t));
+    ring(d, 0.9 - d, height - 0.3 + 0.3 * Math.sin(t));
+  }
+  // Roll the inner lip down to the vertical wall.
+  for (let i = 0; i <= 6; i++) {
+    let t = (q * i) / 6;
+    ring(
+      wall - 0.55 + 0.55 * Math.sin(t),
+      corner + 0.55 * (1 - Math.sin(t)),
+      height - 0.55 + 0.55 * Math.cos(t),
+    );
+  }
+  // Quarter-circle sweeps along all four sides, tangent to the flat floor.
+  for (let i = 0; i <= 24; i++) {
+    let t = (q * i) / 24;
+    ring(
+      wall + scoop * (1 - Math.cos(t)),
+      corner,
+      floorZ + scoop * (1 - Math.sin(t)),
+    );
+  }
+  for (let i = 0; i < prev.length; i++) {
+    const j = (i + 1) % prev.length;
+    tri.push(
+      [[ox, oy, 0], first[j], first[i]],
+      [[ox, oy, floorZ], prev[i], prev[j]],
+    );
+  }
+  return tri;
+}
+function stl(tri) {
+  const bytes = new ArrayBuffer(84 + 50 * tri.length),
+    view = new DataView(bytes);
+  view.setUint32(80, tri.length, true);
+  let k = 84;
+  for (const [a, b, c] of tri) {
+    const u = b.map((x, i) => x - a[i]),
+      v = c.map((x, i) => x - a[i]);
+    const n = [0, 1, 2].map(
+      (i) => u[(i + 1) % 3] * v[(i + 2) % 3] - u[(i + 2) % 3] * v[(i + 1) % 3],
+    );
+    const m = Math.hypot(...n);
+    if (!(m > 0)) throw Error("Degenerate triangle");
+    for (const x of [...n.map((x) => x / m), ...a, ...b, ...c]) {
+      view.setFloat32(k, x, true);
+      k += 4;
+    }
+    k += 2;
+  }
+  return bytes;
+}
+if (typeof module !== "undefined") module.exports = { bin, stl, gridX, gridY };
+
+    const el = (id) => document.getElementById(id),
+      scale = 2.5,
+      fmt = (x) => Number(x.toFixed(2));
+    const preset = {
+      Pins: [
+        [1, 1, 1, 1, 1, 2],
+        [1, 1, 1, 1, 1, 2],
+      ],
+      Sketch: [
+        [1, 1, 1, 1, 1, 2, 2],
+        [1, 1, 1, 1, 1, 2, 2],
+      ],
+      Mixed: [
+        [1, 1, 2, 2, 3],
+        [2, 2, 1, 1, 1, 1, 1],
+      ],
+      Large: [
+        [2, 2, 2, 3],
+        [4, 2, 3],
+      ],
+      Singles: [
+        [1, 1, 1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1, 1, 1],
+      ],
+    };
+    let parts = [],
+      focusId = 0,
+      log = [],
+      mode;
+    function reset(m) {
+      parts = [];
+      preset[m].forEach((row, j) => {
+        let x = 0;
+        for (const w of row) {
+          parts.push({ x, y: j * 2, w, h: 2 });
+          x += w;
+        }
+      });
+      mode = m;
+      focusId = 0;
+      if (m === "Pins") {
+        focusId = parts.length;
+        parts.push({ x: 7, y: 0, w: 2, h: 4 });
+      }
+      draw();
+    }
+    function save() {
+      log.push({ parts, focusId, mode });
+      mode = "";
+    }
+    function joined(a, b) {
+      const x = Math.min(a.x, b.x),
+        y = Math.min(a.y, b.y),
+        w = Math.max(a.x + a.w, b.x + b.w) - x,
+        h = Math.max(a.y + a.h, b.y + b.h) - y;
+      return w <= 5 && w * h === a.w * a.h + b.w * b.h ? { x, y, w, h } : null;
+    }
+    function replace(ids, bins) {
+      save();
+      parts = [...parts.filter((b, i) => !ids.includes(i)), ...bins];
+      focusId = parts.length - bins.length;
+      draw();
+    }
+    function split(vert) {
+      let a = parts[focusId],
+        dim = vert ? "h" : "w",
+        coord = vert ? "y" : "x";
+      if (a[dim] === 1) return;
+      let d = Math.floor(a[dim] / 2);
+      replace(
+        [focusId],
+        [
+          { ...a, [dim]: d },
+          { ...a, [coord]: a[coord] + d, [dim]: a[dim] - d },
+        ],
+      );
+    }
+    function section(a) {
+      const k = Math.min(5, 292 / (a.w * gridX)),
+        w = a.w * gridX * k,
+        x = (340 - w) / 2,
+        t = wall * k,
+        h = height * k,
+        r = scoop * k,
+        b = floorZ * k;
+      const path =
+        "M0 0 H" +
+        t +
+        " V" +
+        (h - b - r) +
+        " a" +
+        r +
+        " " +
+        r +
+        " 0 0 0 " +
+        r +
+        " " +
+        r +
+        " H" +
+        (w - t - r) +
+        " a" +
+        r +
+        " " +
+        r +
+        " 0 0 0 " +
+        r +
+        " " +
+        -r +
+        " V0 H" +
+        w +
+        " V" +
+        h +
+        " H0 Z";
+      el("cut").innerHTML =
+        '<g transform="translate(' +
+        x +
+        " " +
+        (123 - h) +
+        ')"><path d="' +
+        path +
+        '" fill="#64b4a2" stroke="#237c70" stroke-width="1"/><circle cx="' +
+        (t + r) +
+        '" cy="' +
+        (h - b - r) +
+        '" r="2.4" fill="#cc812d"/><path d="M' +
+        (t + r) +
+        " " +
+        (h - b - r) +
+        "l" +
+        -0.707 * r +
+        " " +
+        0.707 * r +
+        '" stroke="#bd782c" stroke-width="2" stroke-dasharray="3 2"/><text x="' +
+        w / 2 +
+        '" y="' +
+        h / 2 +
+        '" text-anchor="middle" fill="var(--ink)" font-size="14">R 8</text></g><text x="170" y="142" font-size="13" fill="var(--sub)" text-anchor="middle">' +
+        fmt(a.w * gridX) +
+        " mm across</text>";
+    }
+    function draw() {
+      const a = parts[focusId],
+        s = gridX * scale,
+        d = gridY * scale;
+      let body = "",
+        plus = "",
+        stock = {};
+      parts.forEach((p, i) => {
+        const x = (726 - 9 * s) / 2 + p.x * s,
+          y = (308 - 4 * d) / 2 + p.y * d,
+          w = p.w * s,
+          h = p.h * d,
+          on = i === focusId,
+          k = p.w + "×" + p.h;
+        stock[k] = (stock[k] || 0) + 1;
+        let box = (pad, rad, fill, more = "") =>
+          '<rect x="' +
+          (x + pad) +
+          '" y="' +
+          (y + pad) +
+          '" width="' +
+          (w - 2 * pad) +
+          '" height="' +
+          (h - 2 * pad) +
+          '" rx="' +
+          rad +
+          '" fill="' +
+          fill +
+          '" ' +
+          more +
+          "/>";
+        body +=
+          '<g tabindex="0" role="button" aria-label="Select ' +
+          k +
+          " bin at column " +
+          (p.x + 1) +
+          " row " +
+          (p.y + 1) +
+          '" aria-pressed="' +
+          on +
+          '" data-pick="' +
+          i +
+          '">' +
+          box(
+            0.58,
+            2.5,
+            on ? "#b4eadc" : "#fffefb",
+            'class="edge" stroke="' +
+              (on ? "#027f6d" : "#998d7a") +
+              '" stroke-width="' +
+              (on ? 2.8 : 0.7) +
+              '"',
+          ) +
+          box(4.2, 11, on ? "url(#selectedBin)" : "url(#white)") +
+          box(12, 6, on ? "#c7eee4" : "#f7f5ef", 'filter="url(#soft)"') +
+          '<text x="' +
+          (x + w / 2) +
+          '" y="' +
+          (y + h / 2 + 5) +
+          '" text-anchor="middle" font-weight="550" font-size="15" fill="' +
+          (on ? "#116359" : "#706b63") +
+          '">' +
+          k +
+          "</text></g>";
+        if (i === focusId || !joined(a, p)) return;
+        const tx =
+            a.x === p.x
+              ? x + w / 2
+              : (726 - 9 * s) / 2 + Math.max(a.x, p.x) * s,
+          ty =
+            a.y === p.y
+              ? y + h / 2
+              : (308 - 4 * d) / 2 + Math.max(a.y, p.y) * d;
+        plus +=
+          '<g data-join="' +
+          i +
+          '" role="button" tabindex="0" aria-label="Join with bin ' +
+          (i + 1) +
+          '" transform="translate(' +
+          tx +
+          " " +
+          ty +
+          ')" class="plus"><circle r="21" fill="transparent"/><circle r="13" fill="#076e62" stroke="#ecfaf5" stroke-width="1.3"/><path d="M-6 0H6M0 -6V6" stroke="white" stroke-width="2" stroke-linecap="round"/></g>';
+      });
+      el("bins").innerHTML = body + plus;
+      el("selected").textContent =
+        fmt(a.w * gridX) + " × " + fmt(a.h * gridY) + " × 22 mm";
+      el("inside").textContent =
+        "Inside the straight walls, " +
+        fmt(a.w * gridX - 2 * wall) +
+        " × " +
+        fmt(a.h * gridY - 2 * wall) +
+        " mm. Usable depth is 20.8 mm.";
+      el("count").textContent =
+        parts.length +
+        " bins · " +
+        fmt(9 * gridX) +
+        " × " +
+        fmt(4 * gridY) +
+        " mm overall";
+      el("stock").textContent = Object.entries(stock)
+        .sort()
+        .map(([k, n]) => n + " of " + k)
+        .join("  ·  ");
+      el("splitX").disabled = a.w < 2;
+      el("splitY").disabled = a.h < 2;
+      el("undo").disabled = !log.length;
+      for (const b of document.querySelectorAll("[data-layout]"))
+        b.setAttribute("aria-pressed", mode === b.dataset.layout);
+      section(a);
+    }
+    el("board").onclick = (e) => {
+      const elem = e.target.closest("[data-pick],[data-join]");
+      if (!elem) return;
+      const p = elem.dataset;
+      if (p.pick !== undefined) {
+        focusId = +p.pick;
+        draw();
+        return;
+      }
+      const j = +p.join,
+        z = joined(parts[focusId], parts[j]);
+      if (z) replace([focusId, j], [z]);
+    };
+    el("board").onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        el("bins")
+          .querySelector("[aria-pressed=true]")
+          .focus({ preventScroll: true });
+      }
+    };
+    el("splitX").onclick = () => split(false);
+    el("splitY").onclick = () => split(true);
+    el("undo").onclick = () => {
+      if (log.length) {
+        ({ parts, focusId, mode } = log.pop());
+        draw();
+      }
+    };
+    for (const b of document.querySelectorAll("[data-layout]"))
+      b.onclick = () => {
+        save();
+        reset(b.dataset.layout);
+      };
+    el("go").onclick = () => {
+      const a = parts[focusId],
+        link = document.createElement("a");
+      const url = URL.createObjectURL(
+        new Blob([stl(bin(a.w, a.h))], { type: "model/stl" }),
+      );
+      link.href = url;
+      link.download =
+        a.w === 2 && a.h === 4
+          ? "Pins-2x4.stl"
+          : "Bin-" + a.w + "x" + a.h + ".stl";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+    };
+    reset("Pins");
+  </script>
+</html>
