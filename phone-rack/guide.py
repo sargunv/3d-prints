@@ -16,11 +16,11 @@ for f, file in [
     ("Mono", "Andale Mono"),
 ]:
     pm.registerFont(TTFont(f, "/System/Library/Fonts/Supplemental/" + file + ".ttf"))
-p = Path("Folio-R2.pdf")
+p = Path("Folio-R3.pdf")
 plates = json.loads(Path("Checks/plates.json").read_text())
 c = Canvas(str(p), pagesize=(612, 792))
-c.setTitle("Folio R2  |  Build and use")
-c.setAuthor("Folio R2 / revision 2")
+c.setTitle("Folio R3  |  Build and use")
+c.setAuthor("Folio R3 / revision 3")
 ink = "#122F32"
 grey = "#405659"
 teal = "#006963"
@@ -63,8 +63,8 @@ def start(tag, title):
     c.addOutlineEntry(title, str(page))
     rect(44, 28, 14, 14, teal)
     rect(49, 28, 4, 9, "#FFFFFF")
-    tx(67, 29, "FOLIO  R2   /   " + tag.upper(), 9.5, "Mono", teal)
-    tx(466, 29, "BUILD GUIDE    R2", 9.5, "Mono", grey)
+    tx(67, 29, "FOLIO  R3   /   " + tag.upper(), 9.5, "Mono", teal)
+    tx(466, 29, "BUILD GUIDE    R3", 9.5, "Mono", grey)
     tx(44, 56, title, 27, "Title")
     rect(44, 752, 524, 1, line)
     tx(
@@ -75,7 +75,7 @@ def start(tag, title):
         "Mono",
         grey,
     )
-    tx(530, 762, f"{page:02d} / 07", 9, "Mono", teal)
+    tx(530, 762, f"{page:02d} / 08", 9, "Mono", teal)
     md.append(("# " if page == 1 else "## ") + title)
 
 
@@ -147,30 +147,30 @@ intel = "https://www.intel.com/content/www/us/en/architecture-and-technology/thu
 apple = "https://www.apple.com/macbook-pro/specs/"
 usb = "https://www.usb.org/document-library/usb-type-cr-cable-and-connector-specification-release-25"
 start("Laptop powered", "One cable from the Mac")
-pic("Daily", 44, 103, 524)
+pic("Seven", 44, 103, 524)
 tx(
     44,
     507,
-    "FOUR PHONES    /    ONE OPEN MIDDLE BAY    /    COMPUTER RENDER",
+    "SEVEN PHONES    /    ONE HUB    /    COMPUTER RENDER",
     9,
     "Mono",
     teal,
 )
 section(
     539,
-    "The laptop supplies data and power.",
+    "Seven phones or six phones and a tablet.",
     "Plug one USB-C cable into the Mac. Leave the power input on the hub empty. The short device leads run under the shelf and turn up on the right. Each phone lifts out after you unplug it. The taller middle bay fits a tablet.",
 )
 section(
     623,
-    "One cable worked in a quick check.",
+    "Five phones connected in a quick check.",
     "With the laptop on AC and the hub power input empty, five phones appeared together. Four Android phones replied over wired ADB. The iPhone was full or charging on hold. The tablet was left out.",
 )
 note(
     696,
-    "This prototype still needs a physical fit and stability check. A short USB connection cannot tell you whether all the batteries will hold their charge during use.",
+    "Seven devices share one laptop port. Seven simultaneous connections and sustained charging are untested. Leave unused switches off. The new frame still needs a hands-on trial.",
 )
-start("Buy and measure", "Parts for the five-device build")
+start("Buy and measure", "Parts for the seven-bay rack")
 table(
     105,
     [
@@ -180,20 +180,20 @@ table(
             "Sabrent OmniPort C7",
             "HB-CUP7, seven USB-C sockets, supplied host cable",
         ],
-        ["4", "StarTech USB2CC1FTNCBR", "30.5 cm USB-C data cables, one per phone"],
-        ["1", "StarTech USB2CC50CM", "50 cm USB-C data cable for the tablet"],
+        ["7", "StarTech USB2CC1FTNCBR", "30.5 cm USB-C data cables, one per phone"],
+        ["1", "StarTech USB2CC50CM", "Optional 50 cm lead for a tablet in slot 4"],
         [
             "1",
             "PLA or PETG filament",
-            "Allow 250 g for rack and test piece, plus any retries",
+            "Allow 250 g for one rack, plus any retries",
         ],
         [
-            "10",
+            "14",
             "Soft adhesive rubber pads",
-            "About 12 × 12 mm and 2 mm thick, under device edges",
+            "About 12 × 10 mm and 2 mm thick, under device edges",
         ],
-        ["4", "Non-slip feet", "6 mm wide, about 12 mm long, 1 to 2 mm thick"],
-        ["1", "Adhesive felt sheet", "1 to 2 mm thick, for adjusting loose bays"],
+        ["4", "Non-slip feet", "5 mm wide, about 12 mm long, 1 to 2 mm thick"],
+        ["1", "Adhesive felt sheet", "1 mm thick, layer it to adjust the fit"],
         [
             "2",
             "Removable mounting strips",
@@ -213,12 +213,12 @@ links(
 section(
     382,
     "Check the model and the leads.",
-    "Try one phone lead before buying four. A substitute needs data and power, a slim straight plug and a flexible jacket. For a different phone socket, match that end and keep USB-C at the hub. These leads use USB 2.0 data speeds.",
+    "Try a pair in neighboring sockets before buying seven. A substitute needs data and power, a slim straight plug and a flexible jacket. For a different phone socket, match that end and keep USB-C at the hub. These leads use USB 2.0 data speeds.",
 )
 section(
     492,
-    "Check your devices with cases on.",
-    "The phone range modeled is 140 to 175 mm long by 65 to 85 mm across. The tablet range is 220 to 285 mm by 130 to 190 mm. Allow up to 13 mm thick including bumps where they pass the dividers. The sockets should be near the middle of the short edge. A side socket or thick case needs its own trial.",
+    "Bare phones sit on their long edges.",
+    "The modeled phones have bodies 8.2 to 8.9 mm thick. Keep the Fold7 closed. Each opening is 14 mm before lining and widens to 17 mm at the camera end. The tablet example measures 258 × 174 × 8 mm. Camera height and side buttons vary. Check them as you add the soft strips.",
 )
 section(
     597,
@@ -227,7 +227,7 @@ section(
 )
 note(
     699,
-    "Start with the small gauge on page 4. Use the same material and spool settings for both prints. Keep PLA away from heat and direct sun.",
+    "Print only the rack. The older test piece passed with bare devices and the hub. It had a wider 16 mm gap. The new 14 mm slots and camera recesses have been checked in CAD only.",
 )
 start("Optional bench check", "Will the batteries keep up?")
 section(
@@ -257,56 +257,44 @@ section(
 section(
     548,
     "04   Test your actual daily routine.",
-    "Try four phones first, then repeat with the tablet. Unplug and reconnect the laptop and try sleep and wake. Confirm that each switch remains on or can be reached. If the Mac reports excessive power, disconnect the hub. For dropouts, try one known-good cable directly, then reduce the number attached.",
+    "Start with four phones. Add one device at a time up to seven. Unplug and reconnect the laptop and try sleep and wake. Confirm that each switch remains on or can be reached. If the Mac reports excessive power, disconnect the hub. For dropouts, try one known-good cable directly, then reduce the number attached.",
 )
 note(
     670,
-    "Pass only the combinations that stay visible and meet your battery goal. A falling percentage means net battery loss. Heat or charging limits can also cause this. If all five must stay charged and the test fails, stop before the full print.",
+    "Pass only the combinations that stay visible and meet your battery goal. A falling percentage means net battery loss. Heat or charging limits can also cause this. If a device drops out, reduce the number switched on.",
 )
-start("Print", "Two print jobs, one rack")
-pic("Test", 44, 103, 251)
-pic("Frame", 312, 103, 256)
-tx(44, 305, "01   /   FIT GAUGE", 9, "Mono", teal)
-tx(312, 305, "02   /   RACK IN USE WITH PADS", 9, "Mono", teal)
-
-
-def estimate(name, kind):
-    data = plates[kind][name]
-    return f"{data['estimated_g']:.1f} g / {data['time']}"
-
-
+start("Print", "One piece, seven slots")
+pic("Frame", 44, 103, 251)
+pic("Daily", 312, 103, 256)
+tx(44, 305, "UPRIGHT AFTER PRINTING   /   PADS ADDED", 9, "Mono", teal)
+tx(312, 305, "DAILY USE   /   BAYS 1, 3, 5 AND 7", 9, "Mono", teal)
 table(
     336,
-    [
-        ["Project", "Orientation", "PLA estimate", "PETG estimate"],
+    [["Material", "Bambu Studio project", "Estimated weight", "Estimated time"]]
+    + [
         [
-            "Gauge.3mf",
-            "Flat, like a letter F",
-            estimate("Gauge", "PLA"),
-            estimate("Gauge", "PETG"),
-        ],
-        [
-            "Rack.3mf",
-            "Solid left end down",
-            estimate("Rack", "PLA"),
-            estimate("Rack", "PETG"),
-        ],
+            kind,
+            path,
+            f"{plates[kind]['Rack']['estimated_g']:.1f} g",
+            plates[kind]["Rack"]["time"],
+        ]
+        for kind, path in [("PLA", "Print/Rack.3mf"), ("PETG", "Print/PETG/Rack.3mf")]
     ],
-    [53, 133, 257, 414],
+    [53, 150, 333, 449],
 )
 section(
-    430,
-    "Let the gauge cool, then try both openings.",
-    "Hold the hub on its long edge, feet against the back of the wide opening. Try both ends and the middle. The 52 mm opening leaves about 11 mm above the hub. Check the host plug and adjacent cables. Hold each cased device in the 16 mm gap. Check buttons and bumps. Never let the gauge carry the weight.",
+    435,
+    "Keep the solid left end on the print bed.",
+    "Open the project for your material. Select the actual spool and re-slice at 100% for an A1 mini, 0.4 mm nozzle, textured PEI, 0.20 mm Standard, two walls, 12% gyroid and no supports. The cable opening faces up. The part occupies 119 × 144 mm on the bed and prints 144 mm tall.",
 )
 section(
-    540,
-    "Use the same material for the rack.",
-    "Print/Gauge.3mf and Print/Rack.3mf use Generic PLA. For PETG use the pair in Print/PETG. Select your spool and re-slice at 100% for an A1 mini, 0.4 mm nozzle, textured PEI, 0.20 mm Standard, two walls, 12% gyroid and no supports. Keep the cable opening up. Inspect the first layer.",
+    545,
+    "Let it cool before lifting it off.",
+    "Rotate the frame upright, low lip toward you. Check for cracks, rough edges and rocking. Smooth any sharp spots near the screens and cameras. Add four non-slip feet on solid plastic under the corners. Leave the underside open for wiring.",
 )
 note(
-    662,
-    "The rack prints in one piece, 119 × 132 mm on the bed and 144 mm tall. After cooling, rotate it onto its base. Reject warped or cracked parts. To change a bay, edit GAPS in CAD/rack.py and rebuild. Scaling changes the hub opening too.",
+    665,
+    "Use the empty rack to check plug and switch access first. Keep PLA away from heat and direct sun. Unload it if the frame starts to bow or rock.",
 )
 start("Hub fit", "Leave the rubber feet in place")
 tx(44, 108, "C7 UNDERSIDE    /    127 × 41 MM    /    STRIPS IN BLUE", 10, "Mono", teal)
@@ -328,7 +316,7 @@ md.append("![Tape positions](Checks/Hub%20fit/placement.svg)")
 section(
     380,
     "01   Try the position without adhesive.",
-    "Disconnect the laptop. Stand the hub on its long edge inside the left opening. Rest it on the shelf, feet toward the wall. Centering the 127 mm hub leaves 2.5 mm at either end. Use a temporary 2 mm spacer between the rubber feet to check the distance from the wall.",
+    "Disconnect the laptop. Stand the hub on its long edge inside the left opening. Rest it on the shelf, feet toward the wall. Leave 13.5 mm at the front and 3.5 mm at the rear. Use a temporary 2 mm spacer between the rubber feet to check the distance from the wall.",
 )
 section(
     486,
@@ -352,49 +340,90 @@ tx(313, 307, "FROM BELOW   /   TABLET IN ORANGE", 9, "Mono", teal)
 section(
     336,
     "01   Place the hub loose first.",
-    "Disconnect the Mac. Face the lowest lip toward you. Slide the hub into the opening at left. The feet face the left wall. The seven sockets face right, above the switches. The host end points away from you. Check that you can reach the switches from below.",
+    "Disconnect the Mac. Face the lowest lip toward you. Slide the hub into the opening at left. The feet face the left wall. The seven sockets face right, above the switches. The host end points away from you. Set the switches before mounting. Check access from below.",
 )
 section(
     434,
     "02   Route each lead before sticking anything down.",
-    "Pull the hub out. Attach the leads using the map below. Feed their free ends under the shelf toward the open right side. Refit the hub. Check that no lead is trapped. Use the strip positions on page 5 when ready. Leave the host lead slack.",
+    "Fit the host lead and slim data plugs while disconnected. Tip the empty rack onto its side. Feed the free ends through the open underside toward the right as you ease the hub into place. Leave the host cable slack. Never force the plugs through the end opening.",
 )
 table(
     530,
     [
-        ["Count from the front", "1", "2", "3", "4", "5"],
-        ["Device", "Phone", "Phone", "Tablet", "Phone", "Phone"],
-        ["C7 socket", "1", "2", "4", "6", "7"],
+        ["Bay from front", "1", "2", "3", "4", "5", "6", "7"],
+        ["Device", "Phone", "Phone", "Phone", "Either", "Phone", "Phone", "Phone"],
+        ["C7 socket", "1", "2", "3", "4", "5", "6", "7"],
     ],
-    [53, 196, 270, 343, 418, 496],
+    [53, 164, 220, 276, 332, 388, 444, 500],
 )
 section(
     624,
     "03   Use one loose turn for the tablet if it fits.",
-    "Try a vertical loop about 40 mm across in the center lane. Offset the return slightly so the cord does not rub itself. Skip the turn if it pulls on either plug or the lead feels stiff. The orange lead in the render identifies the tablet. You can leave it out on phone-only days.",
+    "Replace lead 4 with the 50 cm cable for the tablet, shown in orange. Keep the first 40 mm straight at the hub. Try a loose vertical loop about 40 mm across, with the return offset. Skip it if a plug pulls sideways or the cable feels stiff. Use a short cable for a phone here.",
 )
 note(
     710, "Carry the empty rack by its frame. Grip the plug before lifting out a device."
+)
+start("Soft lining", "Protect the screens and cameras")
+tx(
+    44,
+    115,
+    "ONE BAY FROM ABOVE    /    SCREEN FACES THE LOW FRONT LIP",
+    10,
+    "Mono",
+    teal,
+)
+rect(54, 151, 504, 28, ink)
+rect(201, 179, 357, 12, ink)
+rect(54, 276, 504, 27, ink)
+rect(49, 218, 514, 45, "#D9E4E5")
+rect(66, 191, 113, 27, "#D9E4E5")
+rect(52, 258, 508, 6, grey)
+for x in [54 + 51 * 3.5, 54 + 120 * 3.5]:
+    rect(x - 11, 191, 22, 19, teal)
+for x in [54 + 22 * 3.5, 54 + 120 * 3.5]:
+    rect(x - 14, 268, 28, 8, teal)
+tx(81, 197, "CAMERA", 10, "Bold", ink)
+tx(245, 229, "PHONE   /   USB TO THE RIGHT", 10, "Bold", ink)
+tx(54, 316, "Green strips are soft lining. Thickness is exaggerated.", 10, "Body", grey)
+section(
+    363,
+    "01   Put two soft pads under each phone.",
+    "Start about 23 mm from each end of the frame. Keep the pads off buttons and check the Fold7 hinge. Face the screen toward you, USB socket right and camera left. Center the phone so the plug clears the end.",
+)
+section(
+    462,
+    "02   Leave the camera recess clear.",
+    "Start with 1 mm of felt on the screen side near the two peaks, 22 and 120 mm from the left. On the back side, start with 3 mm of felt at 51 and 120 mm. Keep the first 47 mm clear on that side. Cut the left back strip narrow enough to stay on the flat face. Trim strips below the rounded tops.",
+)
+section(
+    575,
+    "03   Adjust the fit one bay at a time.",
+    "Leave about 1 to 2 mm of total movement without squeezing the phone. Try sliding it out. Check that no lens or button touches hard plastic. Gently tip neighboring devices toward each other. If they touch, adjust the felt or leave a space.",
+)
+note(
+    687,
+    "The lining can compress. Choose its thickness by feel. The tablet may need different padding in the middle bay.",
 )
 start("Daily use", "Make each bay fit")
 pic("Loaded", 44, 102, 254)
 section(
     102,
-    "Pad each resting edge.",
-    "Add four non-slip feet under the corners, on solid plastic. Put two soft pads on each bay floor, about 23 mm from either end. Keep buttons off the pads. Rest each device on a long edge, centered, socket to the right. The tablet belongs in the middle. Support it while connecting.",
+    "Start with four phones.",
+    "Use bays 1, 3, 5 and 7 for finger space. Keep the Fold7 closed in an inner bay, such as 5. Keep bay 4 available for a tablet or another phone. Switch off any empty leads. Check both power and data each time you add a device.",
     315,
     253,
     10.6,
 )
 section(
     312,
-    "Keep adjacent devices apart.",
-    "Add felt on both inside faces near the high points, with 2 to 3 mm of total side play. Aim for 2 mm in the front and tablet bays. Test adjacent devices leaning toward each other. If they touch or rock, adjust the pads. Keep bends gentle, park unplugged tips in empty bays and keep drinks away.",
+    "Unplug before lifting.",
+    "Hold the phone and pull the plug straight out by its housing. Lift at the dip between the divider peaks. Brace the rack with your other hand. If seven phones leave little room for your fingers, remove a neighbor first. Keep drinks away from the open shelf.",
 )
 section(
     415,
     "Reserve space for the bends.",
-    "The frame measures 144 × 132 × 119 mm. Allow about 245 × 132 mm for four phones including their leads. With a tablet, allow 345 mm across with a loose turn or up to 405 mm straight. Add space behind for the laptop cable. These are modeled estimates. Stop for heat warnings, swelling or repeated resets.",
+    "The frame measures 144 × 144 × 119 mm. Allow about 245 × 144 mm for seven phones including their leads. With a tablet, allow 345 mm across with a loose turn or up to 405 mm straight. Add space behind for the laptop cable. These are modeled estimates. Stop for heat warnings, swelling or repeated resets.",
 )
 section(
     521,
@@ -412,13 +441,13 @@ links(
 )
 note(
     668,
-    "Intel lists 15 W minimum accessory power for Thunderbolt 5. Five devices drawing 2.5 W each would need 12.5 W before the hub itself. Sabrent does not specify a laptop-only total. USB 2.0 leads do not enforce a power limit.",
+    "Intel lists 15 W minimum accessory power for Thunderbolt 5. Seven devices drawing 2.5 W each would need 17.5 W before the hub itself. Sabrent does not specify a laptop-only total. USB 2.0 leads do not enforce a power limit.",
 )
 c.save()
 Path("Build.md").write_text(
     "\n\n".join(md).replace(
-        "![Daily]",
-        "[Build guide](Folio-R2.pdf) · [Gauge](Print/Gauge.3mf) · [Rack](Print/Rack.3mf) · [STEP](CAD/Rack.step) · [Source](CAD/rack.py) · [Design notes](Checks/Notes.md)\n\n![Daily]",
+        "![Seven]",
+        "[Build guide](Folio-R3.pdf) · [Rack](Print/Rack.3mf) · [STEP](CAD/Rack.step) · [Source](CAD/rack.py) · [Design notes](Checks/Notes.md)\n\n![Seven]",
     )
     + "\n"
 )

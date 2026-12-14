@@ -54,17 +54,17 @@ for material, folder in [
     ("PETG", root.parent / "Print/PETG"),
 ]:
     report[material] = {}
-    for name, height in [("Gauge", 12), ("Rack", 144)]:
-        project = folder / (name + ".3mf")
-        result = check(project, material, height)
-        if "--compare" in sys.argv:
-            reopened = (
-                root.parents[1] / "slicer" / material / name / "reopen" / project.name
-            )
-            repeat = check(reopened, material, height)
-            for key in ("layers", "printer", "filament", "plate", "process"):
-                assert repeat[key] == result[key], (key, repeat, result)
-            assert abs(repeat["estimated_g"] - result["estimated_g"]) < 0.1
-        report[material][name] = result
+    name, height = "Rack", 144
+    project = folder / (name + ".3mf")
+    result = check(project, material, height)
+    if "--compare" in sys.argv:
+        reopened = (
+            root.parents[1] / "slicer" / material / name / "reopen" / project.name
+        )
+        repeat = check(reopened, material, height)
+        for key in ("layers", "printer", "filament", "plate", "process"):
+            assert repeat[key] == result[key], (key, repeat, result)
+        assert abs(repeat["estimated_g"] - result["estimated_g"]) < 0.1
+    report[material][name] = result
 (root / "plates.json").write_text(json.dumps(report, indent=2) + "\n")
 print(report)

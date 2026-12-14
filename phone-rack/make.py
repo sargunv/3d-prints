@@ -13,7 +13,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 root = Path(__file__).resolve().parent
-out = root / "build" / "Folio R2"
+out = root / "build" / "Folio R3"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument(
     "--slice",
@@ -30,6 +30,7 @@ args = parser.parse_args()
 # Run the same sources that ship in the archive. Keep slicer logs outside it.
 sources = [
     "make.py",
+    "layout.py",
     "slice.py",
     "render.py",
     "guide.py",
@@ -76,26 +77,21 @@ if args.full:
     )
     run("guide.py")
     outputs = [
-        "Folio-R2.pdf",
+        "Folio-R3.pdf",
         "Build.md",
         "Checks/fit.json",
         "Checks/leads.json",
         "Checks/paths.json",
         "Checks/plates.json",
         "Checks/Hub fit/fit-results.json",
-        "Checks/Hub fit/R2-hub-fit.step",
+        "Checks/Hub fit/R3-hub-fit.step",
         "Checks/Hub fit/C7-with-feet.step",
+        "CAD/Rack.step",
+        "CAD/Rack.stl",
+        "Print/Rack.3mf",
+        "Print/PETG/Rack.3mf",
     ]
-    for part in ("Gauge", "Rack"):
-        outputs.extend(
-            [
-                f"CAD/{part}.step",
-                f"CAD/{part}.stl",
-                f"Print/{part}.3mf",
-                f"Print/PETG/{part}.3mf",
-            ]
-        )
-    for view in ("Daily", "Frame", "Lanes", "Loaded", "Mount", "Test", "Tunnel"):
+    for view in ("Daily", "Frame", "Lanes", "Loaded", "Mount", "Seven", "Tunnel"):
         outputs.append(f"Images/{view}.png")
     files = sorted(sources + outputs)
     manifest = Path("SHA256SUMS.txt")

@@ -2,19 +2,24 @@
 # requires-python = ">=3.11,<3.15"
 # dependencies = ["build123d==0.13.0"]
 # ///
-"""Check the measured Sabrent case against the generated R2 files.
+"""Check the measured Sabrent case against the generated R3 files.
 Run with uv run --python 3.13 test_fit.py from the Hub fit folder.
 """
 
 import json
+import sys
 from pathlib import Path
 
 from build123d import Box, Color, Compound, Pos, export_step, import_step
 
 out = Path(__file__).resolve().parent
 cad = out.parents[1] / "CAD"
+sys.path.insert(0, str(cad.parent))
+import itertools
+
+from layout import HUB_START, SOCKETS
+
 rack = import_step(cad / "Rack.step")
-gauge = import_step(cad / "Gauge.step")
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -36,7 +41,7 @@ def save(name, parts):
 
 
 # X from the wall toward the sockets, Y along the hub, Z up from the table.
-wall, floor, start = 4.8, 4, 2.5
+wall, floor, start = 4.8, 4, HUB_START
 length, height, thickness = 127, 41, 19
 inset, foot_width, foot_height, foot_thickness = 3, 10, 35, 1
 strip_offset, strip_width, strip_height = 20, 15, 25
@@ -64,7 +69,7 @@ for mount in [1, 1.5, 2, 3]:
         abs(a - b) < 0.001 for a, b in zip(body.bounding_box().size, (19, 127, 41))
     )
     host = box(back + 1, face - 1, end, end + 40, 6, 43)
-    plugs = [box(face, face + 40, y - 5, y + 5, 30, 44) for y in (16, 31, 61, 91, 106)]
+    plugs = [box(face, face + 40, y - 5, y + 5, 30, 44) for y in SOCKETS]
     # Bounding sweep of the unbonded hub, slid in through the open end.
     sweep = box(back - foot_thickness, face, -length, end, floor, floor + height)
     checks = {
@@ -72,9 +77,7 @@ for mount in [1, 1.5, 2, 3]:
         "feet": sum(overlap(rack, f) for f in feet),
         "strips": sum(overlap(rack, t) for t in strips),
         "strips_vs_feet": sum(overlap(f, t) for t in strips for f in feet),
-        "gauge_both_ends_and_middle": [
-            overlap(Pos(0, y, 0) * gauge, body) for y in (start, 60, end - 12)
-        ],
+        "adjacent_plug_overlap": [overlap(a, b) for a, b in itertools.pairwise(plugs)],
         "insertion": overlap(rack, sweep),
         "host_clear_zone": overlap(rack, host),
         "plug_zones": [overlap(rack, p) for p in plugs],
@@ -90,7 +93,7 @@ for mount in [1, 1.5, 2, 3]:
         "overlap_mm3": checks,
     }
     if mount == 2:
-        rack.label = "Folio R2 - unchanged frame"
+        rack.label = "Folio R3 - seven bays"
         rack.color = Color(0.77, 0.68, 0.50)
         case.label = "C7 case 127 x 41 x 18"
         case.color = Color(0.35, 0.52, 0.54)
@@ -106,6 +109,6 @@ for mount in [1, 1.5, 2, 3]:
             p.label = f"Lead {n} - estimated clearance zone"
             p.color = Color(0.88, 0.40, 0.18)
         save("C7-with-feet.step", [case, *feet])
-        save("R2-hub-fit.step", [rack, case, *feet, *strips, host, *plugs])
+        save("R3-hub-fit.step", [rack, case, *feet, *strips, host, *plugs])
 (out / "fit-results.json").write_text(json.dumps(results, indent=2) + "\n")
 print(results["2"])

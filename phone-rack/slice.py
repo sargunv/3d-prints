@@ -1,4 +1,4 @@
-"""Generate the two A1 mini projects in PLA and PETG, then reopen and slice each."""
+"""Generate the A1 mini rack in PLA and PETG, then reopen and slice each."""
 
 import json
 import subprocess
@@ -71,19 +71,19 @@ for material in ("PLA", "PETG"):
     if material == "PETG":
         dest /= "PETG"
     dest.mkdir(parents=True, exist_ok=True)
-    for name in ("Gauge", "Rack"):
-        folder = work / material / name
-        project = slice_plate(
-            folder,
-            root / "CAD" / (name + ".stl"),
-            "--load-settings",
-            f"{machine};{process}",
-            "--load-filaments",
-            filament,
-            "--orient",
-            "0",
-            "--arrange",
-            "1",
-        )
-        slice_plate(folder / "reopen", project)
-        (dest / project.name).write_bytes(project.read_bytes())
+    name = "Rack"
+    folder = work / material / name
+    project = slice_plate(
+        folder,
+        root / "CAD" / (name + ".stl"),
+        "--load-settings",
+        f"{machine};{process}",
+        "--load-filaments",
+        filament,
+        "--orient",
+        "0",
+        "--arrange",
+        "1",
+    )
+    slice_plate(folder / "reopen", project)
+    (dest / project.name).write_bytes(project.read_bytes())

@@ -1,11 +1,15 @@
 import json
 import math as m
+import sys
 from pathlib import Path
 
 import bpy as b
 from mathutils import Vector
 
 root = Path(__file__).resolve().parent
+sys.path.insert(0, str(root))
+from layout import CENTERS, EXAMPLE, HUB_START, MIDDLE, SOCKETS, TABLET
+
 b.ops.wm.read_factory_settings(use_empty=True)
 sc = b.context.scene
 sc.render.engine = "CYCLES"
@@ -128,15 +132,13 @@ led = material("LED", (0.02, 0.49, 0.96))
 metal = material("Gunmetal", (0.10, 0.15, 0.16), 0.22, 0.64)
 o = stl("Rack", (0, 0, 119), sand)
 o.rotation_euler[1] = m.pi / 2
-b.ops.wm.stl_import(filepath=str(root / "CAD/Gauge.stl"))
-obj(b.context.object, "Gauge", sand)
 box("room", (65, 60, -5.04), (4000, 4000, 10), 0, floor)
-box("hub", (15.8, 66, 24.5), (18, 127, 41), 2.6, obsidian)
-for y in (10.5, 121.5):
+box("hub", (15.8, HUB_START + 63.5, 24.5), (18, 127, 41), 2.6, obsidian)
+for y in (HUB_START + 8, HUB_START + 119):
     box("hub", (6.3, y, 24.5), (1, 10, 35), 0.32, black)
-for y in (30, 102):
+for y in (HUB_START + 27.5, HUB_START + 99.5):
     box("hub", (5.8, y, 24.5), (2, 15, 25), 0.32, blue)
-for y in range(16, 107, 15):
+for y in SOCKETS:
     box("hub", (24.95, y, 37), (0.5, 4.2, 10), 0.2, black)
     box("hub", (25.2, y, 37), (0.5, 1.1, 7.5), 0.23, steel)
     box("hub", (25.08, y, 18), (0.9, 14, 19), 0.4, metal)
@@ -145,9 +147,9 @@ for y in range(16, 107, 15):
         (25.65, y, 19),
         (0.6, 1, 4),
         0.25,
-        led if y in (16, 31, 61, 91, 106) else black,
+        led,
     )
-box("cable", (15, 141, 30), (7, 24, 12), 1.3, black)
+box("cable", (15, 152.5, 30), (7, 24, 12), 1.3, black)
 cable(
     "cable",
     [
@@ -166,69 +168,88 @@ cable(
     black,
 )
 ptslist = json.loads((root / "Checks/paths.json").read_text())
-for i, (y, l, h, pts) in enumerate(
-    zip(
-        [16, 41, 66, 91, 116], [157, 166, 258, 150, 160], [74, 79, 174, 72, 76], ptslist
-    )
-):
-    g = "tablet" if i == 2 else "phones"
-    col = orange if i == 2 else lead
-    cable(g + "wires", pts, 1.9 if i == 2 else 2, col)
+
+
+def device(g, dims, pts, col):
+    length, height, thickness = dims
+    y = pts[-1][1]
+    z = 64 + height / 2
+    cable(g + "wires", pts, 2.15, col)
     box(g + "wires", (36.8, pts[0][1], 37), (24, 6.5, 11.2), 1.7, col)
-    box(g + "wires", (72 + l / 2 + 12, y, 64 + h / 2), (24, 6.5, 11.2), 1.55, col)
-    box(g, (72, y, 64 + h / 2), (l, 9.8, h), 4.5, steel if i % 2 == 0 else metal)
-    box(g, (72, y - 4.48, 64 + h / 2), (l - 4, 0.92, h - 4), 0.43, black)
-    box(g, (72, y - 4.89, 64 + h / 2), (l - 8, 0.33, h - 8), 0.16, glass)
+    box(g + "wires", (72 + length / 2 + 12, y, z), (24, 6.5, 11.2), 1.55, col)
+    box(g, (72, y, z), (length, thickness, height), 3.8, metal)
+    box(
+        g,
+        (72, y - thickness / 2 + 0.22, z),
+        (length - 3, 0.54, height - 3),
+        0.25,
+        black,
+    )
+    box(
+        g,
+        (72, y - thickness / 2 - 0.05, z),
+        (length - 7, 0.18, height - 7),
+        0.08,
+        glass,
+    )
+    if g != "tablet":
+        box(
+            g,
+            (72 - length / 2 + 18, y + thickness / 2 + 1.4, z + height / 2 - 18),
+            (29, 3, 28),
+            1.3,
+            steel,
+        )
     for x in (49, 68):
-        box(g, (x, y, 64 + h), (14, 2.8, 1.1), 0.5, steel)
+        box(g, (x, y, 64 + height), (14, 2.8, 1.1), 0.5, steel)
+
+
+for i, y in enumerate(CENTERS):
+    groupname = "middle" if i == MIDDLE else "extras" if i % 2 else "phones"
+    device(groupname, EXAMPLE[i], ptslist[str(i)], lead)
     for x in (23, 121):
-        box("pads", (x, y, 63), (12, 13, 2), 0.85, rubber)
-        for side in (-1, 1):
-            high = 13 if (side == -1 and i == 0) else 23
-            box(
-                "pads",
-                (x, y + side * 7, 62 + high / 2 + 1),
-                (14, 2, high),
-                0.64,
-                rubber,
-            )
-# example lock screen
-b.ops.object.text_add(location=(70, 10.80, 103.5), rotation=(m.pi / 2, 0, 0))
+        box("pads", (x, y - 1, 63), (12, 10, 2), 0.8, rubber)
+    for x in (22, 120):
+        box("pads", (x, y - 6.5, 71), (10, 1, 14), 0.32, rubber)
+    for x in (51, 120):
+        high = 8 if x == 51 else 28
+        box(
+            "pads",
+            (x, y + 5.5, 64 + high / 2),
+            (6 if x == 51 else 10, 3, high),
+            0.55,
+            rubber,
+        )
+device("tablet", TABLET, ptslist["tablet"], orange)
+# Example lock screen
+b.ops.object.text_add(
+    location=(70, CENTERS[0] - 1 - EXAMPLE[0][2] / 2 - 0.18, 103.5),
+    rotation=(m.pi / 2, 0, 0),
+)
 t = b.context.object
 t.data.body = "09:41"
 t.data.size = 22
 t.data.align_x = "CENTER"
 t.data.align_y = "CENTER"
-
 obj(t, "phones", warm)
-shot(
-    "Daily",
-    "room Rack pads hub cable phones phoneswires",
-    (94, 65, 74),
-    (315, -490, 237),
-    335,
-)
-shot(
-    "Loaded",
-    "room Rack pads hub cable phones phoneswires tablet tabletwires",
-    (95, 65, 112),
-    (310, -490, 227),
-    436,
-)
-shot("Frame", "room Rack pads", (72, 66, 53), (360, -490, 310), 295)
+daily = "room Rack pads hub cable phones phoneswires"
+full = daily + " extras extraswires"
+shot("Seven", full + " middle middlewires", (98, 72, 71), (365, -490, 360), 354)
+shot("Daily", daily, (94, 72, 74), (315, -490, 237), 350)
+shot("Loaded", full + " tablet tabletwires", (95, 72, 112), (310, -490, 227), 436)
+shot("Frame", "room Rack pads", (72, 72, 53), (360, -490, 335), 308)
 shot(
     "Mount",
-    "Rack hub cable phoneswires tabletwires",
-    (104, 67, 42),
+    "Rack hub cable phoneswires extraswires tabletwires",
+    (104, 72, 42),
     (315, -48, -390),
     370,
 )
-shot("Tunnel", "Rack hub cable pads room", (72, 66, 53), (490, -48, 44), 258)
+shot("Tunnel", "Rack hub cable pads room", (72, 72, 53), (490, -48, 44), 272)
 shot(
     "Lanes",
-    "room Rack pads hub cable phoneswires tabletwires",
-    (90, 68, 65),
-    (395, -520, 245),
-    350,
+    "room Rack pads hub cable phoneswires extraswires middlewires",
+    (95, 72, 65),
+    (395, -520, 360),
+    358,
 )
-shot("Test", "room Gauge", (29.5, 39, 6), (65, -145, 360), 130)
