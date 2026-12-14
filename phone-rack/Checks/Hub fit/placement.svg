@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 606 302" style="color:#203036;background:white;width:100%;display:block;font:14px var(--font-sans,sans-serif)" fill="currentColor" role="img" aria-label="Underside of the hub. Two black feet are 3 mm from the ends. The suggested blue strips are 7 mm inboard from each foot."><text x="40" y="21" font-size="15" font-weight="600">C7 underside</text><text x="548" y="21" text-anchor="end">127 × 41 mm</text>
+<rect x="40" y="65" width="508" height="164" rx="8" fill="var(--muted-foreground,#64748b)" fill-opacity=".12" stroke="currentColor" stroke-opacity=".55"/>
+<path d="M92 74V39M496 74V39M92 48H222M366 48H496" fill="none" stroke="currentColor" opacity=".7"/><text x="294" y="53" text-anchor="middle">101 mm between</text>
+<g fill="#23292d" stroke="#889699"><rect x="52" y="77" width="40" height="140" rx="3"/><rect x="496" y="77" width="40" height="140" rx="3"/></g>
+<g fill="var(--chart-1,#2860c7)"><rect x="120" y="97" width="60" height="100" rx="2"/><rect x="408" y="97" width="60" height="100" rx="2"/></g>
+<g text-anchor="middle"><text x="294" y="133" font-weight="600">Two rubber feet</text><text x="294" y="155">35 × 10 × 1 mm each</text><text x="294" y="177">3 mm inset</text></g>
+<path d="M40 234v20M120 202v52M40 244h80M468 202v52M548 234v20M468 244h80" stroke="currentColor" fill="none" opacity=".7"/>
+<text x="80" y="270" text-anchor="middle">20 mm</text><text x="508" y="270" text-anchor="middle">20 mm</text><rect x="171" y="265" width="14" height="14" rx="2" fill="var(--chart-1,#2860c7)"/><text x="193" y="277">Suggested tape · 15 × 25 mm</text></svg>
